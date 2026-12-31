@@ -140,7 +140,7 @@ A new project from this template typically:
 2. Registers DI config files via that module's `bootstrap.php` and `Bootstrap\Type\Web` to add HTTP routes.
 3. Tags Solid DTOs with `#[Table]` so the schema framework reconciles the database on `setup:upgrade`.
 
-The [`new-module`](.agents/skills/flyokai-new-module.md), [`new-endpoint`](.agents/skills/flyokai-new-endpoint.md), [`new-dto`](.agents/skills/flyokai-new-dto.md) skills (synced from `flyokai/flyokai`) scaffold each step.
+See [Getting started](https://docs.flyokai.com/getting-started/) for a walkthrough of each step.
 
 ## What's *not* in this edition
 
