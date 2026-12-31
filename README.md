@@ -140,13 +140,6 @@ If your project needs **socket-based async services** (long-running services tha
 
 > Note: `flyokai/amp-channel-dispatcher` is included in both editions because the cluster/worker IPC uses it. It is also the underlying primitive on which `flyokai/data-service` is built.
 
-This edition also intentionally excludes:
-
-- `flyokai/magento-dto`, `flyokai/magento-amp-mate` — Magento-specific DTOs and cache backend
-- `unirgy/rapidflow-*`, `unirgy/license-*`, `unirgy/service-connector` — business modules
-
-Add any of these via `composer require` if your project needs them.
-
 ## License
 
 MIT
