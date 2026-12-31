@@ -63,6 +63,7 @@ php bin/flyok-console http:stop --pid-file=storage/var/http.pid
 # Or run as a cluster
 php bin/flyok-cluster start --pid-file=storage/var/cluster.pid
 php bin/flyok-cluster stop --pid-file=storage/var/cluster.pid
+php bin/flyok-cluster restart --pid-file=storage/var/cluster.pid
 
 # Reindex (if you build indexers)
 php bin/flyok-console indexer:reindex
