@@ -1,24 +1,33 @@
 # flyokai/webapi-edition
 
-> Project template for an async PHP Web API on the [Flyokai framework](https://github.com/flyokai/flyokai).
+> Project template for an async PHP Web API on the [Flyokai framework](https://docs.flyokai.com/).
 
 A starter for HTTP/JSON services: AMPHP HTTP server, OAuth 2.0 (password & client_credentials), declarative MySQL schema (`#[Table]`), search criteria with auto-join discovery, async DB drivers (MySQLi/PDO worker pools or native AMPHP), and Symfony Console commands. No socket-based data-service stack — for that, use [`flyokai/data-service-edition`](https://github.com/flyokai/data-service-edition).
 
 ## Bootstrap a new project
 
 ```bash
-composer create-project flyokai/webapi-edition my-app dev-dev
+git clone https://github.com/flyokai/webapi-edition.git my-app
 cd my-app
+composer install
+
+# OAuth signing keys (the file mode is checked)
+mkdir -p keys
+openssl genrsa -out keys/oauth-private.key 2048
+openssl rsa -in keys/oauth-private.key -pubout -out keys/oauth-public.key
+chmod 600 keys/*
 
 vendor/bin/flyok-setup install \
     --db-host=localhost \
     --db-user=app \
     --db-pass=secret \
     --db-name=app \
-    --base-url=http://localhost:8080
+    --base-url=http://localhost:8080 \
+    --oauth-private-key=keys/oauth-private.key \
+    --oauth-public-key=keys/oauth-public.key
 ```
 
-`vendor/bin/flyok-setup install` deploys the runtime scripts (`bin/flyok-setup`, `bin/flyok-console`, `bin/flyok-cluster`), creates `storage/flyok.config.json`, generates the OAuth signing keys, and reconciles the database from your `#[Table]`-tagged Solid DTOs.
+`vendor/bin/flyok-setup install` deploys the runtime scripts (`bin/flyok-setup`, `bin/flyok-console`, `bin/flyok-cluster`), creates `storage/flyok.config.json`, and reconciles the database from your `#[Table]`-tagged Solid DTOs.
 
 ## What's included
 
@@ -26,15 +35,14 @@ vendor/bin/flyok-setup install \
 |-------|---------|
 | Application core | `flyokai/application`, `flyokai/amphp-injector`, `flyokai/revolt-event-loop` |
 | DTOs / patterns | `flyokai/data-mate`, `flyokai/composition`, `flyokai/generic`, `flyokai/misc` |
-| Schema & search | `flyokai/db-schema`, `flyokai/search-criteria` |
-| Database | `flyokai/laminas-db`, `flyokai/laminas-db-driver-amp`, `flyokai/laminas-db-driver-async`, `flyokai/laminas-db-bulk-update`, `flyokai/zend-db-sql-insertmultiple` |
+| Schema & search | `flyokai/application-core` |
+| Database | `flyokai/laminas-db-driver-amp`, `flyokai/laminas-db-driver-async`, `flyokai/laminas-db-bulk-update`, `flyokai/zend-db-sql-insertmultiple` |
 | Async infra | `flyokai/amp-mate`, `flyokai/amp-data-pipeline`, `flyokai/amp-csv-reader`, `flyokai/amp-opensearch`, `flyokai/amp-channel-dispatcher` |
 | CLI | `flyokai/symfony-console` |
 | Auth | `flyokai/user`, `flyokai/oauth-server` |
 | Indexer | `flyokai/indexer` |
-| Docs | `flyokai/flyokai` (metapackage) |
 
-For the framework reference, see `vendor/flyokai/flyokai/README.md` after install.
+For the framework reference, see [docs.flyokai.com](https://docs.flyokai.com/).
 
 ## Day-to-day commands
 
@@ -48,14 +56,13 @@ php bin/flyok-console user:create --uname=admin --email=admin@example.com --role
 php bin/flyok-console oauth:client:create admin client_credentials
 
 # HTTP server (single process)
-php bin/flyok-console http:start
-php bin/flyok-console http:restart
-php bin/flyok-console http:stop
+php bin/flyok-console http:start 127.0.0.1:8080 --pid-file=storage/var/http.pid
+php bin/flyok-console http:restart --pid-file=storage/var/http.pid
+php bin/flyok-console http:stop --pid-file=storage/var/http.pid
 
 # Or run as a cluster
-php bin/flyok-cluster start
-php bin/flyok-cluster stop
-php bin/flyok-cluster restart
+php bin/flyok-cluster start --pid-file=storage/var/cluster.pid
+php bin/flyok-cluster stop --pid-file=storage/var/cluster.pid
 
 # Reindex (if you build indexers)
 php bin/flyok-console indexer:reindex
@@ -66,19 +73,19 @@ php bin/flyok-console indexer:reindex
 This template follows the same convention as the rest of the framework:
 
 - `main` — stable; what you get if you don't pin a branch.
-- `dev` — active development; what `composer create-project … dev-dev` resolves.
+- `dev` — active development.
 
-Inside the template, every flyokai package is required at `dev-dev`. To bump to a stable release line later, swap `dev-dev` for `^1.0` (or whatever the framework releases).
+Inside the template, flyokai packages are required at stable `^1.1` releases.
 
 ## `composer.lock` is committed — and that's intentional
 
-This template ships with a `composer.lock` checked in, and `composer create-project` will use it.
+This template ships with a `composer.lock` checked in, and `composer install` will use it.
 
 ### Why
 
-1. **Reproducibility for new projects.** When someone runs `composer create-project flyokai/webapi-edition my-app`, they get the exact same set of vendor versions every member of the team gets. Without the lock, each new project would float to whatever HEAD looks like on every flyokai/* repo at install time — leading to subtle, hard-to-reproduce drift.
-2. **Tested combinations.** The lock pins a combination of flyokai/* versions that has been smoke-tested together. Random `dev-dev` HEADs across 23 packages are not.
-3. **Faster installs.** `composer install` (which is what `create-project` runs) reads the lock directly. `composer update` resolves the dependency graph from scratch — much slower and network-heavy.
+1. **Reproducibility for new projects.** When someone clones the template and runs `composer install`, they get the exact same set of vendor versions every member of the team gets. Without the lock, each new project would float to whatever HEAD looks like on every flyokai/* repo at install time — leading to subtle, hard-to-reproduce drift.
+2. **Tested combinations.** The lock pins a combination of flyokai/* versions that has been smoke-tested together. Random development HEADs across 23 packages are not.
+3. **Faster installs.** `composer install` reads the lock directly. `composer update` resolves the dependency graph from scratch — much slower and network-heavy.
 
 ### Update flow
 
